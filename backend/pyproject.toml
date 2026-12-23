@@ -1,0 +1,18 @@
+[project]
+name = "pm-engine"
+version = "1.0.0"
+description = "Predictive Maintenance & Cost-Aware Scheduling Engine (NASA C-MAPSS)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning:joblib.*",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

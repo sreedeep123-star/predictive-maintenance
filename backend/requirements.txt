@@ -1,0 +1,21 @@
+# Core ML / data
+numpy==2.2.1
+pandas==2.3.3
+scipy==1.15.0
+scikit-learn==1.6.0
+joblib==1.4.2
+lightgbm==4.6.0
+shap==0.51.0
+matplotlib==3.10.8
+# torch is installed separately in Docker from the CPU wheel index; locally use:
+#   pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu   (or a CUDA build)
+torch==2.10.0
+
+# API
+fastapi==0.115.6
+starlette==0.41.3
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+python-multipart==0.0.22
+SQLAlchemy==2.0.35
+psycopg2-binary==2.9.10

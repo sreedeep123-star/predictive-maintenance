@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Scale the whole UI (rem-based) to the screen so it always fits without horizontal cut-off. */
+html {
+  font-size: 15px;
+  overflow-x: clip;
+}
+@media (max-width: 1600px) {
+  html { font-size: 14px; }
+}
+@media (max-width: 1360px) {
+  html { font-size: 13px; }
+}
+
+@layer base {
+  body {
+    overflow-x: clip;
+    background:
+      radial-gradient(900px 520px at 100% -8%, rgba(255, 79, 163, 0.16), transparent 60%),
+      radial-gradient(900px 560px at -8% -6%, rgba(47, 107, 255, 0.18), transparent 60%),
+      radial-gradient(800px 500px at 60% 115%, rgba(139, 92, 246, 0.14), transparent 60%),
+      #f3f6ff;
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(36, 60, 140, 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 80%);
+    z-index: 0;
+  }
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    background: rgba(47, 107, 255, 0.25);
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-600;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply relative min-w-0 overflow-hidden rounded-2xl border border-line/[0.08] bg-ink-900/85 p-5 backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300;
+    box-shadow: 0 1px 2px rgba(26, 42, 102, 0.05), 0 12px 32px -16px rgba(36, 60, 160, 0.25);
+  }
+  .card-spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(47, 107, 255, 0.09), transparent 45%);
+  }
+  .card-spot:hover::before {
+    opacity: 1;
+  }
+  .card-spot:hover {
+    border-color: rgba(47, 107, 255, 0.3);
+    box-shadow: 0 1px 2px rgba(26, 42, 102, 0.05), 0 18px 40px -16px rgba(47, 107, 255, 0.35);
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-ion-400 via-plasma-400 to-coral-400 text-white shadow-[0_8px_22px_-8px_rgba(110,80,255,0.7)] hover:shadow-[0_10px_28px_-6px_rgba(110,80,255,0.85)] hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line/15 bg-ink-900/70 text-slate-300 hover:border-ion-400/50 hover:bg-ion-400/10 hover:text-ion-300;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line/15 bg-ink-900 px-3 py-2 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-ion-400 focus:ring-2 focus:ring-ion-400/20;
+  }
+  .label {
+    @apply mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-500;
+  }
+  .th {
+    @apply px-3 py-2.5 text-left text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-500;
+  }
+  .td {
+    @apply px-3 py-2 text-sm;
+  }
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200;
+  }
+  .chip-on {
+    @apply chip border-ion-400/60 bg-ion-400/15 text-ion-300 shadow-[0_4px_14px_-6px_rgba(47,107,255,0.7)];
+  }
+  .chip-off {
+    @apply chip border-line/15 bg-ink-900/60 text-slate-400 hover:border-line/30 hover:text-slate-200;
+  }
+  .kbd {
+    @apply rounded-md border border-line/15 bg-ink-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400;
+  }
+  .row-hover {
+    @apply cursor-pointer border-b border-line/[0.06] transition-colors hover:bg-ion-400/[0.07];
+  }
+  .grad-text {
+    @apply bg-gradient-to-r from-ion-400 via-plasma-400 to-coral-400 bg-clip-text text-transparent;
+  }
+  /* Fluid stat row: as many cards per row as fit, never overflowing. */
+  .stat-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  }
+}
+
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #2f6bff 0%, #a14bff var(--pct, 50%), #dbe2f3 var(--pct, 50%));
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #5b5cff;
+  box-shadow: 0 2px 10px rgba(91, 92, 255, 0.55);
+  transition: transform 0.15s;
+}
+input[type="range"].slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #5b5cff;
+  box-shadow: 0 2px 10px rgba(91, 92, 255, 0.55);
+}
+
+.recharts-legend-item {
+  cursor: pointer;
+}
+.recharts-wrapper, .recharts-surface {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

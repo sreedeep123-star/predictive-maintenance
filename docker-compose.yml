@@ -1,0 +1,79 @@
+name: predictive-maintenance
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-pm}:${POSTGRES_PASSWORD:-pm_password}@db:5432/${POSTGRES_DB:-pm_engine}
+  PM_DATA_DIR: /data
+  PM_ARTIFACTS_DIR: /artifacts
+  PM_LOG_LEVEL: ${PM_LOG_LEVEL:-INFO}
+  PM_RUL_CAP: ${PM_RUL_CAP:-125}
+  PM_SEQUENCE_LENGTH: ${PM_SEQUENCE_LENGTH:-30}
+  PM_LSTM_EPOCHS: ${PM_LSTM_EPOCHS:-60}
+  PM_CORS_ORIGINS: ${PM_CORS_ORIGINS:-http://localhost:8080}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pm_password}
+      POSTGRES_DB: ${POSTGRES_DB:-pm_engine}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pm} -d ${POSTGRES_DB:-pm_engine}"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - ./backend/data:/data
+      - ./backend/artifacts:/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  # One-off: docker compose run --rm trainer   (downloads data and trains all subsets)
+  trainer:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - ./backend/data:/data
+      - ./backend/artifacts:/artifacts
+    command: sh -c "python -m pm_engine.cli download --subsets all && python -m pm_engine.cli train --subsets all"
+    profiles: ["train"]
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+  # Optional orchestration: docker compose --profile airflow up
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    environment:
+      <<: *backend-env
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-pm}:${POSTGRES_PASSWORD:-pm_password}@db:5432/${POSTGRES_DB:-pm_engine}
+      PYTHONPATH: /opt/pm
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./backend/data:/data
+      - ./backend/artifacts:/artifacts
+    command: standalone
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["airflow"]
+
+volumes:
+  pgdata:
